@@ -5,7 +5,6 @@ options.
 import os
 import typing
 import typing as t
-import weakref
 from collections import ChainMap
 from contextlib import aclosing
 from functools import lru_cache
@@ -82,7 +81,7 @@ def get_spontaneous_environment(cls: type[_env_bound], *args: t.Any) -> _env_bou
 
 def create_cache(
     size: int,
-) -> t.MutableMapping[tuple["weakref.ref[BaseLoader]", str], "Template"] | None:
+) -> t.MutableMapping[tuple[int, str], "Template"] | None:
     """Return the cache class for the given size."""
     if size == 0:
         return None
@@ -94,8 +93,8 @@ def create_cache(
 
 
 def copy_cache(
-    cache: t.MutableMapping[tuple["weakref.ref[BaseLoader]", str], "Template"] | None,
-) -> t.MutableMapping[tuple["weakref.ref[BaseLoader]", str], "Template"] | None:
+    cache: t.MutableMapping[tuple[int, str], "Template"] | None,
+) -> t.MutableMapping[tuple[int, str], "Template"] | None:
     """Create an empty copy of the given cache."""
     if cache is None:
         return None
@@ -958,7 +957,7 @@ class Environment:
     ) -> "Template":
         if self.loader is None:
             raise TypeError("no loader for this environment specified")
-        cache_key = (weakref.ref(self.loader), name)
+        cache_key = (id(self.loader), name)
         if self.cache is not None:
             template = self.cache.get(cache_key)
             if template is not None and (
